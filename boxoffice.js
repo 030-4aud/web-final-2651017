@@ -16,7 +16,7 @@ async function loadBoxOffice() {
     setState(list, "error", "박스오피스를 불러오지 못했습니다(" + err.message + ")");
   }
 }
-loadBoxOffice();
+
 function renderBoxOffice(movies) {
   const list = document.getElementById("boxoffice");
   let html = "";
@@ -93,7 +93,7 @@ function changeText(m) {
   }
   return "-";
 }
-
+loadBoxOffice();
 
 
 /* TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
