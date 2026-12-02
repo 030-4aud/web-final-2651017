@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,27 +8,31 @@
   <link rel="stylesheet" href="common.css">
   <link rel="stylesheet" href="board.css">
 </head>
+
 <body>
   <!-- 공용 헤더: common.js가 서비스 이름과 메뉴를 채웁니다(이름은 config.js) -->
   <header id="site-header"></header>
 
   <main>
-  <h1>상영 중 영화</h1>
+    <h1>지금 상영 중</h1>
 
-  <div class="toolbar">
-    <input id="search-input" type="search" placeholder="영화 제목 검색 후 Enter" aria-label="영화 제목 검색">
-    <select id="sort-select" aria-label="정렬 기준">
-      <option value="rating">평점순</option>
-      <option value="latest">최신순</option>
-      <option value="title">제목순</option>
-    </select>
-    <span class="like-summary">찜 <strong id="like-count">0</strong>편</span>
-    <button id="clear-likes-btn" type="button">찜 모두 지우기</button>
-  </div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="영화 제목 검색 후 Enter">
+      <label for="sort">정렬</label>
+      <select id="sort">
+        <option value="rating">평점순</option>
+        <option value="date">최신 개봉순</option>
+        <option value="title">제목 가나다순</option>
+      </select>
+      <span id="count"></span>, 찜 <span id="likeCount">0</span>편
+      <button type="button" id="clearLiked">찜 모두 지우기</button>
+    </div>
 
-  <!-- setState가 #board 바로 위에 상태 문구를 자동으로 만듭니다 -->
-  <div id="board" class="board"></div>
-</main>
+    <br>
+
+    <!-- 상태 문구(로딩, 빈 결과, 오류)는 setState가 보드 바로 위에 만들어 넣습니다 -->
+    <section id="board" class="board"></section>
+  </main>
 
   <!-- 공용 푸터: common.js가 TMDB 고지를 채웁니다. 이 페이지에 다른 자료를 쓰면 그 출처를 이 안에 한 줄 더 씁니다 -->
   <footer id="site-footer"></footer>
@@ -39,4 +44,5 @@
   <script src="common.js"></script>
   <script src="board.js"></script>
 </body>
+
 </html>
