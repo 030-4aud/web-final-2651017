@@ -1,35 +1,86 @@
-/* 페이지: 상세(detail.html)   만든 사람: 이름(GitHub 아이디)
-   맡은 기능: 필수 4 상세(두 번째 호출, 목록에 없던 정보 2개)
+/* 페이지: 상세(detail.html)   만든 사람: 2651017
+   맡은 기능: 필수 4 상세 정보(movie/{id}), 5 찜(final-liked), OST 페이지 이동
    수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
    생성형 AI 사용 기록: 없음 / 있으면 README.md의 생성형 AI 사용 내역에 */
 
-// detail.js : 주소의 id로 영화 한 편 불러오기(두 번째 호출, board.js의 기본형과 같은 짜임)
+let currentDetail = null;
+
+// 상세 영화 정보 불러오기
 async function loadDetail() {
-  const detail = document.getElementById("detail");
-  const id = getParam("id");   // detail.html?id=영화번호 의 번호(글자)
+  const detailEl = document.getElementById("detail");
+  if (!detailEl) return;
+
+  const id = getParam("id");
   if (!id) {
-    setState(detail, "error", "영화 번호가 없습니다(보드에서 카드를 눌러 들어오세요)");
+    setState(detailEl, "empty", "선택된 영화 번호가 없습니다.");
     return;
   }
-  setState(detail, "loading", "영화 정보를 불러오는 중입니다.");
+
+  setState(detailEl, "loading", "영화 상세 정보를 불러오는 중입니다.");
   try {
     const data = await fetchJSON(tmdbUrl("movie/" + id));
-    setState(detail, "done", "");
-    const movie = toMovie(data);   // #3 영화 객체 모양(title, poster, rating, overview 등)
-    document.title = movie.title;  // 브라우저 탭 제목
-    // 포스터가 없으면 대체 표지(제목 첫 글자)
-    let poster = `<div class="poster-fallback">${escapeHTML(movie.title[0])}</div>`;
-    if (movie.poster !== null) {
-      poster = `<img class="poster" src="${posterUrl(movie.poster, "w342")}" alt="${escapeHTML(movie.title)} 포스터">`;
-    }
-    detail.innerHTML = `
-      ${poster}
-      <div class="info">
-        <h1>${escapeHTML(movie.title)}</h1>
-      </div>`;
-    // TODO 필수 4: 목록에 없던 정보 2개 이상을 여기에(장르, 상영시간 등). 응답 data의 genres, runtime, tagline 등을 씁니다
+    setState(detailEl, "done", "");
+    currentDetail = data;
+    renderDetail(data);
   } catch (err) {
-    setState(detail, "error", "영화 정보를 불러오지 못했습니다(" + err.message + ")");
+    setState(detailEl, "error", "상세 정보를 불러오지 못했습니다(" + err.message + ")");
   }
 }
+
+// 상세 화면 그리기
+function renderDetail(movie) {
+  const detailEl = document.getElementById("detail");
+  if (!detailEl) return;
+
+  const movieId = Number(movie.id);
+  const title = movie.title || "제목 없음";
+  const year = movie.release_date ? movie.release_date.slice(0, 4) : "개봉일 미정";
+  const rating = movie.vote_average > 0 ? Number(movie.vote_average).toFixed(1) : "평점 없음";
+  const overview = movie.overview || "줄거리 정보가 없습니다.";
+
+  let poster = `<div class="poster-fallback">${escapeHTML(title[0] || "?")}</div>`;
+  if (movie.poster_path) {
+    poster = `<img class="poster" src="${posterUrl(movie.poster_path, "w500")}" alt="${escapeHTML(title)} 포스터">`;
+  }
+
+  const likedIds = loadLiked().map(Number);
+  const isLiked = likedIds.includes(movieId);
+  const heartLabel = isLiked ? "♥ 찜함" : "♡ 찜하기";
+  const ostHref = `pages/2651017/index.html?movie=${encodeURIComponent(title)}&id=${movieId}`;
+
+  detailEl.innerHTML = `
+    <div class="detail-poster">${poster}</div>
+    <div class="detail-info">
+      <h1>${escapeHTML(title)}</h1>
+      <p class="detail-meta">개봉 ${escapeHTML(year)} · 평점 ${escapeHTML(rating)}</p>
+      <p class="detail-overview">${escapeHTML(overview)}</p>
+      <div class="detail-actions">
+        <button type="button" class="like-btn" data-id="${movieId}">${heartLabel}</button>
+        <a class="ost-link" href="${escapeHTML(ostHref)}">OST 보기</a>
+      </div>
+    </div>`;
+}
+
+// 상세 페이지 찜 토글(final-liked, 숫자 id 기준)
+const detailContainer = document.getElementById("detail");
+if (detailContainer) {
+  detailContainer.addEventListener("click", function (e) {
+    const btn = e.target.closest(".like-btn");
+    if (!btn || !currentDetail) return;
+
+    const movieId = Number(btn.dataset.id);
+    const liked = loadLiked().map(Number);
+    const idx = liked.indexOf(movieId);
+
+    if (idx >= 0) {
+      liked.splice(idx, 1);
+    } else {
+      liked.push(movieId);
+    }
+
+    saveLiked(liked);
+    renderDetail(currentDetail);
+  });
+}
+
 loadDetail();
