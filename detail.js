@@ -39,6 +39,7 @@ function renderDetail(movie) {
 
   const movieId = Number(movie.id);
   const title = movie.title || "제목 없음";
+  const originalTitle = movie.original_title || "";
   const year = movie.release_date ? movie.release_date.slice(0, 4) : "개봉일 미정";
   const rating = movie.vote_average > 0 ? Number(movie.vote_average).toFixed(1) : "평점 없음";
   const overview = movie.overview || "줄거리 정보가 없습니다.";
@@ -54,12 +55,14 @@ function renderDetail(movie) {
   const heartLabel = isLiked ? "찜 취소" : "찜하기";
   const heartClass = isLiked ? "like-btn liked" : "like-btn";
   const sampleParam = isSampleMode("tmdb") ? "&sample=1" : "";
-  const ostHref = `pages/2651017/index.html?movie=${encodeURIComponent(title)}&id=${movieId}${sampleParam}`;
+  const ostSearchTitle = originalTitle || title;
+  const ostHref = `pages/2651017/index.html?movie=${encodeURIComponent(ostSearchTitle)}&id=${movieId}${sampleParam}`;
 
   detailEl.innerHTML = `
     <div class="detail-poster">${poster}</div>
     <div class="detail-info">
       <h1>${escapeHTML(title)}</h1>
+      ${originalTitle && originalTitle !== title ? `<p class="original-title">${escapeHTML(originalTitle)}</p>` : ""}
       <p class="detail-meta">개봉 ${escapeHTML(year)} · 평점 ${escapeHTML(rating)}</p>
       <p class="detail-overview">${escapeHTML(overview)}</p>
       <div class="detail-actions">

@@ -22,6 +22,12 @@
   margin-top: 0;
 }
 
+#detail .original-title {
+  margin: -8px 0 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 @media (min-width: 640px) {
   #detail {
     grid-template-columns: 240px 1fr;
