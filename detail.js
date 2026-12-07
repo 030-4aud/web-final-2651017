@@ -50,7 +50,9 @@ function renderDetail(movie) {
 
   const likedIds = loadLiked().map(Number);
   const isLiked = likedIds.includes(movieId);
-  const heartLabel = isLiked ? "♥ 찜함" : "♡ 찜하기";
+  const heart = isLiked ? "♥" : "♡";
+  const heartLabel = isLiked ? "찜 취소" : "찜하기";
+  const heartClass = isLiked ? "like-btn liked" : "like-btn";
   const ostHref = `pages/2651017/index.html?movie=${encodeURIComponent(title)}&id=${movieId}`;
 
   detailEl.innerHTML = `
@@ -60,7 +62,7 @@ function renderDetail(movie) {
       <p class="detail-meta">개봉 ${escapeHTML(year)} · 평점 ${escapeHTML(rating)}</p>
       <p class="detail-overview">${escapeHTML(overview)}</p>
       <div class="detail-actions">
-        <button type="button" class="like-btn" data-id="${movieId}">${heartLabel}</button>
+        <button type="button" class="${heartClass}" data-id="${movieId}" aria-label="${heartLabel}" aria-pressed="${isLiked}">${heart}</button>
         <a class="ost-link" href="${escapeHTML(ostHref)}">OST 보기</a>
       </div>
     </div>`;

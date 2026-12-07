@@ -68,7 +68,7 @@ function renderCards(list) {
 
     const isLiked = liked.includes(Number(m.id));
     const heart = isLiked ? "♥" : "♡";
-    const heartClass = isLiked ? "like liked" : "like";
+    const heartClass = isLiked ? "like-btn liked" : "like-btn";
     const heartLabel = isLiked ? "찜 취소" : "찜하기";
 
     let rating = "평점 없음";
@@ -130,7 +130,7 @@ if (boardEl) {
     const card = e.target.closest(".card");
     if (!card) return;
     const id = Number(card.getAttribute("data-id"));
-    if (e.target.closest(".like")) {
+    if (e.target.closest(".like-btn")) {
       const liked = loadLiked().map(Number);
       const i = liked.indexOf(id);
       if (i === -1) {
