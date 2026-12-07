@@ -13,9 +13,14 @@ function itunesUrl(term) {
 }
 
 // OST 목록 불러오기
-async function loadOst(term) {
+async function loadOst(term, useDemoFallback) {
   const listEl = document.getElementById("ost-list");
   if (!listEl) return;
+
+  const demoNotice = document.getElementById("sample-demo-note");
+  if (demoNotice) {
+    demoNotice.remove();
+  }
 
   const keyword = String(term || "").trim();
   if (!keyword) {
@@ -27,13 +32,32 @@ async function loadOst(term) {
   setState(listEl, "loading", `"${keyword}" OST를 불러오는 중입니다.`);
   try {
     const data = await fetchJSON(itunesUrl(keyword));
-    setState(listEl, "done", "");
     const tracks = Array.isArray(data.results) ? data.results : [];
+    if (useDemoFallback && tracks.length === 0) {
+      const demoData = await fetchJSON(itunesUrl("interstellar ost"));
+      const demoTracks = Array.isArray(demoData.results) ? demoData.results : [];
+      if (demoTracks.length > 0) {
+        setState(listEl, "done", "");
+        renderOstList(demoTracks);
+        showDemoNotice(listEl);
+        return;
+      }
+    }
+    setState(listEl, "done", "");
     renderOstList(tracks);
   } catch (err) {
     listEl.innerHTML = "";
     setState(listEl, "error", "OST를 불러오지 못했습니다(" + err.message + ")");
   }
+}
+
+function showDemoNotice(listEl) {
+  const notice = document.createElement("p");
+  notice.id = "sample-demo-note";
+  notice.className = "sample-demo-note";
+  notice.setAttribute("role", "status");
+  notice.textContent = "샘플 영화는 가상 작품이라 실제 OST 대신 인터스텔라 데모 음악을 표시합니다.";
+  listEl.before(notice);
 }
 
 // 트랙 목록 그리기
@@ -98,7 +122,7 @@ function initOstPage() {
     if (input) {
       input.value = initialTerm;
     }
-    loadOst(initialTerm);
+    loadOst(initialTerm, getParam("sample") === "1");
   } else {
     loadOst("interstellar ost");
   }

@@ -53,7 +53,8 @@ function renderDetail(movie) {
   const heart = isLiked ? "♥" : "♡";
   const heartLabel = isLiked ? "찜 취소" : "찜하기";
   const heartClass = isLiked ? "like-btn liked" : "like-btn";
-  const ostHref = `pages/2651017/index.html?movie=${encodeURIComponent(title)}&id=${movieId}`;
+  const sampleParam = isSampleMode("tmdb") ? "&sample=1" : "";
+  const ostHref = `pages/2651017/index.html?movie=${encodeURIComponent(title)}&id=${movieId}${sampleParam}`;
 
   detailEl.innerHTML = `
     <div class="detail-poster">${poster}</div>
