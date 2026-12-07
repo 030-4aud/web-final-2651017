@@ -5,6 +5,11 @@
 
 let currentDetail = null;
 
+const backLink = document.querySelector(".back a");
+if (backLink && getParam("sample") === "1") {
+  backLink.href = "index.html?sample=1";
+}
+
 // 상세 영화 정보 불러오기
 async function loadDetail() {
   const detailEl = document.getElementById("detail");

@@ -4,7 +4,6 @@
    생성형 AI 사용 기록: 없음 / 있으면 README.md의 생성형 AI 사용 내역에 */
 
 let movies = [];
-const liked = loadLiked().map(Number);
 
 // board.js : 상영 중 목록 불러오기(기본형)
 async function loadNowPlaying() {
@@ -46,6 +45,7 @@ function sortBy(list, key, desc) {
 
 function renderCards(list) {
   const board = document.getElementById("board");
+  const liked = loadLiked().map(Number);
   board.innerHTML = "";
   for (const m of list) {
     const card = document.createElement("article");
@@ -66,10 +66,10 @@ function renderCards(list) {
       posterimg = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} 포스터">`;
     }
 
-    let heart = "like";
-    if (liked.includes(Number(m.id))) {
-      heart = "like liked";
-    }
+    const isLiked = liked.includes(Number(m.id));
+    const heart = isLiked ? "♥" : "♡";
+    const heartClass = isLiked ? "like liked" : "like";
+    const heartLabel = isLiked ? "찜 취소" : "찜하기";
 
     let rating = "평점 없음";
     if (m.rating > 0) {
@@ -82,7 +82,7 @@ function renderCards(list) {
       <div class="info">
         <h2>${escapeHTML(m.title)}</h2>
         <p class="year">${m.year || "개봉일 미정"}</p>
-        <button class="${heart}" type="button">♥</button>
+        <button class="${heartClass}" type="button" aria-label="${heartLabel}" aria-pressed="${isLiked}">${heart}</button>
       </div>`;
     board.appendChild(card);
   }
@@ -90,6 +90,11 @@ function renderCards(list) {
   const likeCountEl = document.getElementById("like-count");
   if (likeCountEl) {
     likeCountEl.textContent = liked.length;
+  }
+
+  const countEl = document.getElementById("count");
+  if (countEl) {
+    countEl.textContent = list.length + "편";
   }
 
   if (list.length === 0) {
@@ -100,7 +105,7 @@ function renderCards(list) {
 function getView() {
   const select = document.getElementById("sort-select");
   const mode = select ? select.value : "rating";
-  if (mode === "latest") {
+  if (mode === "date") {
     return sortBy(movies, "date", true);
   }
   if (mode === "title") {
@@ -126,6 +131,7 @@ if (boardEl) {
     if (!card) return;
     const id = Number(card.getAttribute("data-id"));
     if (e.target.closest(".like")) {
+      const liked = loadLiked().map(Number);
       const i = liked.indexOf(id);
       if (i === -1) {
         liked.push(id);
@@ -136,18 +142,30 @@ if (boardEl) {
       refresh();
       return;
     }
-    location.href = "detail.html?id=" + id;
+    const sampleParam = getParam("sample") === "1" ? "&sample=1" : "";
+    location.href = "detail.html?id=" + id + sampleParam;
   });
 }
 
 const clearBtn = document.getElementById("clear-likes-btn");
 if (clearBtn) {
   clearBtn.addEventListener("click", () => {
-    liked.splice(0, liked.length);
-    saveLiked(liked);
+    saveLiked([]);
     refresh();
   });
 }
+
+function refreshLikedState() {
+  if (!boardEl || boardEl.dataset.state === "loading") return;
+  refresh();
+}
+
+window.addEventListener("pageshow", refreshLikedState);
+window.addEventListener("storage", (e) => {
+  if (e.key === "final-liked" || e.key === null) {
+    refreshLikedState();
+  }
+});
 
 const searchInput = document.getElementById("search-input");
 if (searchInput) {

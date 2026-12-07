@@ -37,6 +37,28 @@
   font-size: 0.875rem;
 }
 
+.like {
+  display: block;
+  margin: 0 10px 10px auto;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.like.liked {
+  color: #d92d20;
+}
+
+.like:hover,
+.like:focus-visible {
+  border-color: var(--accent);
+}
+
 /* 평점 배지(포스터 오른쪽 위) */
 .badge {
   position: absolute;
